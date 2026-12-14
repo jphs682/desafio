@@ -91,30 +91,30 @@
     const soma = somarDigitos(texto);
 
     return [
-      { id: "minimo", nome: "Sua senha precisa ter pelo menos 8 caracteres visuais.", ok: quantidade >= 8 },
-      { id: "minuscula", nome: "Inclua pelo menos uma letra minúscula (a–z).", ok: /[a-z]/.test(texto) },
-      { id: "maiuscula", nome: "Inclua pelo menos uma letra maiúscula (A–Z).", ok: /[A-Z]/.test(texto) },
-      { id: "numero", nome: "Inclua pelo menos um algarismo de 0 a 9.", ok: /\d/.test(texto) },
-      { id: "simbolo", nome: "Inclua um símbolo, como !, @, #, $, %, &, * ou ?.", ok: /[!@#$%&*?._-]/.test(texto) },
-      { id: "emoji", nome: "Inclua pelo menos um emoji na senha.", ok: /\p{Extended_Pictographic}/u.test(texto) },
-      { id: "proibido", nome: "Não utilize o emoji 🖕 em nenhuma parte da senha.", ok: !texto.includes(CONFIG.emojiProibido) },
-      { id: "romano", nome: "Inclua o dia de hoje em algarismos romanos: " + diaRomano + ".", ok: texto.includes(diaRomano) },
-      { id: "pi", nome: "Inclua os primeiros dígitos de PI, exatamente assim: " + CONFIG.pi + ".", ok: texto.includes(CONFIG.pi) },
-      { id: "apontar", nome: "Inclua também o emoji que aponta para cima: " + CONFIG.emojiObrigatorio + ".", ok: texto.includes(CONFIG.emojiObrigatorio) },
-      { id: "ano", nome: "Inclua 2002, ano do pentacampeonato mundial do Brasil.", ok: texto.includes(CONFIG.ano) },
-      { id: "vogais", nome: "Todas as vogais maiúsculas precisam aparecer: A, E, I, O e U.", ok: ["A", "E", "I", "O", "U"].every(vogal => texto.includes(vogal)) },
+      { id: "minimo", nome: "Sua senha precisa ter pelo menos 8 caracteres visuais.", ajuda: "Conte os caracteres visuais; emojis compostos contam como um caractere.", ok: quantidade >= 8 },
+      { id: "minuscula", nome: "Inclua pelo menos uma letra minúscula (a–z).", ajuda: "Use ao menos uma letra minúscula entre a e z.", ok: /[a-z]/.test(texto) },
+      { id: "maiuscula", nome: "Inclua pelo menos uma letra maiúscula (A–Z).", ajuda: "Use ao menos uma letra maiúscula entre A e Z.", ok: /[A-Z]/.test(texto) },
+      { id: "numero", nome: "Inclua pelo menos um algarismo de 0 a 9.", ajuda: "Adicione pelo menos um algarismo de 0 a 9.", ok: /\d/.test(texto) },
+      { id: "simbolo", nome: "Inclua um símbolo, como !, @, #, $, %, &, * ou ?.", ajuda: "Escolha um dos símbolos aceitos: ! @ # $ % & * ? . _ ou -.", ok: /[!@#$%&*?._-]/.test(texto) },
+      { id: "emoji", nome: "Inclua pelo menos um emoji na senha.", ajuda: "Inclua um emoji. Prefira um que não seja o proibido mais adiante.", ok: /\p{Extended_Pictographic}/u.test(texto) },
+      { id: "proibido", nome: "Não utilize o emoji 🖕 em nenhuma parte da senha.", ajuda: "Retire esse emoji de qualquer parte da senha.", ok: !texto.includes(CONFIG.emojiProibido) },
+      { id: "romano", nome: "Inclua o dia de hoje em algarismos romanos: " + diaRomano + ".", ajuda: "A data muda diariamente. Hoje, a sequência exigida é " + diaRomano + ".", ok: texto.includes(diaRomano) },
+      { id: "pi", nome: "Inclua os primeiros dígitos de PI, exatamente assim: " + CONFIG.pi + ".", ajuda: "Copie a sequência exatamente, incluindo o ponto decimal.", ok: texto.includes(CONFIG.pi) },
+      { id: "apontar", nome: "Inclua também o emoji que aponta para cima: " + CONFIG.emojiObrigatorio + ".", ajuda: "Use o emoji ☝️ completo; ele pode ser copiado desta dica.", ok: texto.includes(CONFIG.emojiObrigatorio) },
+      { id: "ano", nome: "Inclua 2002, ano do pentacampeonato mundial do Brasil.", ajuda: "Digite os quatro algarismos juntos, sem espaços.", ok: texto.includes(CONFIG.ano) },
+      { id: "vogais", nome: "Todas as vogais maiúsculas precisam aparecer: A, E, I, O e U.", ajuda: "As cinco letras precisam estar em maiúsculas. A ordem não importa.", ok: ["A", "E", "I", "O", "U"].every(vogal => texto.includes(vogal)) },
       {
         id: "rotaInternacional",
         nome: "Escolha uma rota: com 🇳🇱 na quinta posição visual, inclua +31; sem essa bandeira, inclua +55.",
-        ok: rotaInternacionalOk
+        ajuda: "A posição é contada por caracteres visuais, não por bytes. Sem a bandeira, use +55.", ok: rotaInternacionalOk
       },
-      { id: "feitico", nome: "Inclua o nome de um feitiço de Harry Potter, escrito corretamente.", ok: CONFIG.feiticos.some(feitico => lower.includes(feitico.toLocaleLowerCase("pt-BR"))) },
+      { id: "feitico", nome: "Inclua o nome de um feitiço de Harry Potter, escrito corretamente.", ajuda: "Confira a grafia do feitiço. Letras maiúsculas e minúsculas são aceitas.", ok: CONFIG.feiticos.some(feitico => lower.includes(feitico.toLocaleLowerCase("pt-BR"))) },
       {
         id: "somaDigitos",
         nome: "Some todos os algarismos da senha. O resultado precisa ser múltiplo de 3 (soma atual: " + soma + ").",
-        ok: soma > 0 && soma % 3 === 0
+        ajuda: "Some apenas os algarismos presentes na senha. O total precisa ser divisível por 3. Soma atual: " + soma + ".", ok: soma > 0 && soma % 3 === 0
       },
-      { id: "maximo", nome: "Sua senha precisa ter menos de 40 caracteres visuais.", ok: quantidade < 40 }
+      { id: "maximo", nome: "Sua senha precisa ter menos de 40 caracteres visuais.", ajuda: "Mantenha a senha abaixo de 40 caracteres visuais.", ok: quantidade < 40 }
     ];
   }
 
