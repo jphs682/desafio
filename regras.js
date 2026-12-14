@@ -27,22 +27,22 @@
   function separarGraphemesFallback(texto) {
     const pontos = Array.from(texto);
     const resultado = [];
-    const marca = /\\p{Mark}/u;
-    const modificador = /[\\u{1F3FB}-\\u{1F3FF}]/u;
-    const regional = /[\\u{1F1E6}-\\u{1F1FF}]/u;
+    const marca = /\p{Mark}/u;
+    const modificador = /[\u{1F3FB}-\u{1F3FF}]/u;
+    const regional = /[\u{1F1E6}-\u{1F1FF}]/u;
     for (let i = 0; i < pontos.length; i++) {
       let atual = pontos[i];
       if (regional.test(atual) && i + 1 < pontos.length && regional.test(pontos[i + 1])) {
         atual += pontos[++i];
       }
       while (i + 1 < pontos.length &&
-        (marca.test(pontos[i + 1]) || /[\\uFE0E\\uFE0F]/u.test(pontos[i + 1]) ||
+        (marca.test(pontos[i + 1]) || /[\uFE0E\uFE0F]/u.test(pontos[i + 1]) ||
          modificador.test(pontos[i + 1]))) atual += pontos[++i];
-      while (i + 1 < pontos.length && pontos[i + 1] === "\\u200D") {
+      while (i + 1 < pontos.length && pontos[i + 1] === "\u200D") {
         atual += pontos[++i];
         if (i + 1 < pontos.length) atual += pontos[++i];
         while (i + 1 < pontos.length &&
-          (marca.test(pontos[i + 1]) || /[\\uFE0E\\uFE0F]/u.test(pontos[i + 1]) ||
+          (marca.test(pontos[i + 1]) || /[\uFE0E\uFE0F]/u.test(pontos[i + 1]) ||
            modificador.test(pontos[i + 1]))) atual += pontos[++i];
       }
       resultado.push(atual);
