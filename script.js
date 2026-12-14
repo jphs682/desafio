@@ -14,6 +14,23 @@
   const statusEtapa = $("shuffle-status");
   const anuncioRegra = $("anuncio-regra");
 
+  // Em navegadores Chromium/WebKit, o campo de texto permite o teclado completo
+  // (incluindo emojis) e a propriedade CSS mantém os caracteres visualmente ocultos.
+  const suportaMascaraNativa = typeof CSS !== "undefined" &&
+    CSS.supports("-webkit-text-security", "disc");
+
+  function configurarCampoSenhaOculta() {
+    if (suportaMascaraNativa) {
+      senha.type = "text";
+      senha.classList.add("senha-oculta");
+    } else {
+      senha.type = "password";
+      senha.classList.remove("senha-oculta");
+    }
+  }
+
+  configurarCampoSenhaOculta();
+
   const regras = DesafioRegras.avaliarRegrasSenha("", null);
   const idsRegras = regras.map(regra => regra.id);
   const estado = {
@@ -137,7 +154,7 @@
     email.disabled = false;
     senha.disabled = false;
     toggle.disabled = false;
-    senha.type = "password";
+    configurarCampoSenhaOculta();
     toggle.textContent = "Mostrar";
     toggle.setAttribute("aria-label", "Mostrar senha");
     toggle.setAttribute("aria-pressed", "false");
@@ -151,8 +168,16 @@
 
   toggle.addEventListener("click", evento => {
     evento.preventDefault();
-    const mostrar = senha.type === "password";
-    senha.type = mostrar ? "text" : "password";
+    const estaOculta = suportaMascaraNativa
+      ? senha.classList.contains("senha-oculta")
+      : senha.type === "password";
+    const mostrar = estaOculta;
+
+    if (suportaMascaraNativa) {
+      senha.classList.toggle("senha-oculta", !mostrar);
+    } else {
+      senha.type = mostrar ? "text" : "password";
+    }
     toggle.textContent = mostrar ? "Ocultar" : "Mostrar";
     toggle.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
     toggle.setAttribute("aria-pressed", mostrar ? "true" : "false");
