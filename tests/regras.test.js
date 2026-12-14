@@ -94,5 +94,6 @@ test("fallback agrupa bandeiras sem Intl.Segmenter", () => {
   try {
     Intl.Segmenter = undefined;
     assert.equal(separarGraphemes("abcd🇳🇱").length, 5);
+    assert.equal(separarGraphemes("A☝️").length, 2);
   } finally { Intl.Segmenter = segmenter; }
 });
