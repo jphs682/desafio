@@ -4,16 +4,6 @@
   const CONFIG = Object.freeze({
     duracaoInicial: 60,
     bonusPorRegra: 10,
-    pi: "3.14",
-    emojiObrigatorio: "☝️",
-    emojiProibido: "🖕",
-    bandeira: "🇳🇱",
-    codigoTelefonico: "+55",
-    anoPentacampeonatoBrasil: "2002",
-    feiticos: [
-      "Expelliarmus", "Lumos", "Nox", "Alohomora", "Expecto Patronum",
-      "Wingardium Leviosa", "Accio", "Aparecium", "Riddikulus"
-    ]
   });
 
   const $ = id => document.getElementById(id);
@@ -60,10 +50,11 @@
 
   function avaliarSenha(texto) {
     const regras = avaliarRegrasSenha(texto);
+    const regraProibida = regras.find(regra => regra.id === "proibido");
     return {
       regras,
       tudoCerto: regras.every(regra => regra.ok),
-      proibido: texto.includes(CONFIG.emojiProibido)
+      proibido: regraProibida ? !regraProibida.ok : false
     };
   }
 
@@ -167,7 +158,7 @@
     for (const regra of regras) {
       const anterior = estado.estadosAnteriores.get(regra.id) || false;
       // A primeira leitura só registra o estado inicial; não concede bônus.
-      if (jaExisteEstadoAnterior && regra.id === estado.regraAtualId &&
+      if (jaExisteEstadoAnterior && regra.id !== "proibido" &&
           regra.ok && !anterior && !estado.regrasPremiadas.has(regra.id)) {
         estado.regrasPremiadas.add(regra.id);
         novasRegras++;
@@ -196,7 +187,13 @@
       renderizarConclusao();
     } else {
       const regraAtual = regrasPorId.get(estado.regraAtualId);
-      if (regraAtual) renderizarRegra(regraAtual);
+      if (regraAtual) {
+        renderizarRegra(regraAtual);
+        if (estado.regraAtualId !== estado.ultimaRegraAnunciadaId) {
+          $("anuncio-regra").textContent = regraAtual.nome;
+          estado.ultimaRegraAnunciadaId = estado.regraAtualId;
+        }
+      }
     }
 
     if (!estado.vitoria && !estado.esgotado) {
@@ -234,6 +231,7 @@
     email.disabled = true;
     toggle.disabled = true;
     entrar.disabled = true;
+    botaoReiniciar.focus();
   }
 
   function vencer() {

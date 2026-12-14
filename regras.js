@@ -24,12 +24,38 @@
     ]
   });
 
+  function separarGraphemesFallback(texto) {
+    const pontos = Array.from(texto);
+    const resultado = [];
+    const marca = /\p{Mark}/u;
+    const modificador = /[\u{1F3FB}-\u{1F3FF}]/u;
+    const regional = /[\u{1F1E6}-\u{1F1FF}]/u;
+    for (let i = 0; i < pontos.length; i++) {
+      let atual = pontos[i];
+      if (regional.test(atual) && i + 1 < pontos.length && regional.test(pontos[i + 1])) {
+        atual += pontos[++i];
+      }
+      while (i + 1 < pontos.length &&
+        (marca.test(pontos[i + 1]) || /[\uFE0E\uFE0F]/u.test(pontos[i + 1]) ||
+         modificador.test(pontos[i + 1]))) atual += pontos[++i];
+      while (i + 1 < pontos.length && pontos[i + 1] === "\u200D") {
+        atual += pontos[++i];
+        if (i + 1 < pontos.length) atual += pontos[++i];
+        while (i + 1 < pontos.length &&
+          (marca.test(pontos[i + 1]) || /[\uFE0E\uFE0F]/u.test(pontos[i + 1]) ||
+           modificador.test(pontos[i + 1]))) atual += pontos[++i];
+      }
+      resultado.push(atual);
+    }
+    return resultado;
+  }
+
   function separarGraphemes(texto) {
     if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
       return [...new Intl.Segmenter("pt-BR", { granularity: "grapheme" }).segment(texto)]
         .map(item => item.segment);
     }
-    return Array.from(texto);
+    return separarGraphemesFallback(texto);
   }
 
   function romano(numero) {
@@ -60,6 +86,7 @@
       { id: "numero", nome: "Inclua pelo menos um número (0–9).", ok: /\d/.test(texto) },
       { id: "maiuscula", nome: "Inclua uma letra maiúscula (A–Z).", ok: /[A-Z]/.test(texto) },
       { id: "emoji", nome: "Surpresa: sua senha precisa conter um emoji.", ok: /\p{Extended_Pictographic}/u.test(texto) },
+      { id: "proibido", nome: "O emoji 🖕 não pode aparecer na senha.", ok: !texto.includes(CONFIG.emojiProibido) },
       { id: "romano", nome: "Inclua o dia de hoje em algarismos romanos (" + diaRomano + ").", ok: texto.includes(diaRomano) },
       { id: "pi", nome: "Os primeiros dígitos de PI precisam aparecer: 3.14.", ok: texto.includes(CONFIG.pi) },
       { id: "apontar", nome: "Adicione o emoji que aponta para cima: ☝️.", ok: texto.includes(CONFIG.emojiObrigatorio) },

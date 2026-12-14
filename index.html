@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Crie sua conta e escolha uma senha segura.">
+  <meta name="description" content="Jogue o Desafio da Senha: cumpra requisitos surpresa antes que o tempo acabe.">
   <meta name="theme-color" content="#0b1020">
   <title>Desafio da Senha 🔐</title>
   <link rel="stylesheet" href="style.css">
@@ -31,7 +31,7 @@
         <div class="password-row">
           <input id="senha" type="password" inputmode="text" autocomplete="off"
             autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
-            placeholder="Digite uma senha segura" aria-label="Senha-desafio" required>
+            placeholder="Digite uma senha segura" required>
           <button class="toggle" id="toggle-senha" type="button" aria-label="Mostrar senha" aria-controls="senha" aria-pressed="false">Mostrar</button>
         </div>
 
@@ -45,6 +45,7 @@
             <span class="shuffle-status" id="shuffle-status">Verificação</span>
           </div>
           <p class="rules-hint">Sua senha precisa atender a esta exigência para continuar:</p>
+          <p id="anuncio-regra" class="sr-only" aria-live="polite" aria-atomic="true"></p>
           <ol id="lista-regras">
             <li>Uma regra surpresa será revelada...</li>
           </ol>

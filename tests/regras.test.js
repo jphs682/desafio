@@ -77,8 +77,23 @@ test("limita a senha a menos de quarenta caracteres visuais", () => {
   assert.equal(regra("maximo", "a".repeat(40)).ok, false);
 });
 
-test("retorna todas as quinze regras esperadas", () => {
+test("retorna todas as dezesseis regras esperadas", () => {
   const regras = avaliarRegrasSenha("");
-  assert.equal(regras.length, 15);
-  assert.equal(new Set(regras.map(item => item.id)).size, 15);
+  assert.equal(regras.length, 16);
+  assert.equal(new Set(regras.map(item => item.id)).size, 16);
+});
+
+
+test("rejeita o emoji proibido no motor de regras", () => {
+  assert.equal(regra("proibido", "Senha😀").ok, true);
+  assert.equal(regra("proibido", "Senha🖕").ok, false);
+});
+
+test("fallback agrupa bandeiras sem Intl.Segmenter", () => {
+  const segmenter = Intl.Segmenter;
+  try {
+    Intl.Segmenter = undefined;
+    assert.equal(separarGraphemes("abcd🇳🇱").length, 5);
+    assert.equal(separarGraphemes("A☝️").length, 2);
+  } finally { Intl.Segmenter = segmenter; }
 });

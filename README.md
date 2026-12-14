@@ -10,12 +10,12 @@ Um jogo de lógica e validação de senhas: descubra regras surpresa e cumpra to
 
 - Regras surpresa reveladas uma de cada vez, em ordem aleatória
 - Cronômetro de 60 segundos, iniciado ao focar o campo da senha
-- Bônus de tempo ao cumprir cada regra pela primeira vez
+- Bônus de tempo ao cumprir cada regra válida pela primeira vez, mesmo quando não é a regra exibida
 - A próxima regra só aparece quando a regra atual é cumprida
 - Contagem de caracteres visuais, incluindo emojis e bandeiras
 - Colagem de texto e emojis permitida
 - Destaque visual da regra atual
-- Mostrar e ocultar senha usando o campo de senha nativo do navegador
+- Mostrar e ocultar senha por meio de um botão próprio
 - Confetes ao vencer
 - Reiniciar a partida a qualquer momento, inclusive após vitória ou derrota
 - Layout responsivo e suporte à preferência por movimento reduzido
@@ -24,9 +24,13 @@ Um jogo de lógica e validação de senhas: descubra regras surpresa e cumpra to
 
 Os testes verificam o motor de regras, incluindo validações de senha, emojis, bandeiras, algarismos romanos e contagem de caracteres visuais.
 
-- Requisito: Node.js 20 ou superior.
+- Requisito: Node.js 22, 24 ou 26.
 - Executar localmente: `npm test`.
 - Os testes também são executados automaticamente pelo GitHub Actions a cada envio para `main` e em pull requests.
+
+## Licença
+
+Este projeto é distribuído sob a licença Apache-2.0. Consulte o arquivo LICENSE.
 
 ## Tecnologias
 
