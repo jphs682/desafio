@@ -122,3 +122,63 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 @media (pointer: coarse) {
   input { font-size: 16px; }
 }
+
+
+/* Painel final de resultado: visual discreto e consistente com o painel de regras. */
+.result-panel {
+  margin-top: 14px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--good);
+  border-radius: 9px;
+  background: var(--panel);
+  color: #485568;
+}
+.result-panel h2 {
+  margin: 0 0 8px;
+  color: #485568;
+  font-size: 1.05rem;
+}
+.result-punchline {
+  margin: 0 0 14px;
+  color: #485568;
+  font-size: .82rem;
+  line-height: 1.55;
+}
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.result-stats div { min-width: 0; }
+.result-stats dt {
+  color: #687386;
+  font-size: .8rem;
+  line-height: 1.35;
+}
+.result-stats dd {
+  margin: 4px 0 0;
+  color: #485568;
+  font-size: 1rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.result-panel .secondary { min-height: 44px; }
+.result-text {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--field-border);
+  border-radius: 7px;
+  color: #485568;
+  background: #fff;
+  font: 16px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  resize: vertical;
+}
+.result-panel[hidden], .result-text[hidden] { display: none; }
+@media (max-width: 520px) {
+  .result-stats { grid-template-columns: 1fr; }
+}
