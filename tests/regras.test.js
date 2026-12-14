@@ -80,7 +80,7 @@ test("limita a senha a menos de quarenta caracteres visuais", () => {
 test("retorna todas as dezesseis regras esperadas", () => {
   const regras = avaliarRegrasSenha("");
   assert.equal(regras.length, 16);
-  assert.equal(new Set(regras.map(item => item.id)).size, 15);
+  assert.equal(new Set(regras.map(item => item.id)).size, 16);
 });
 
 
