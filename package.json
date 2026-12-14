@@ -5,5 +5,9 @@
   "description": "Testes automatizados do motor de regras do Desafio da Senha",
   "scripts": {
     "test": "node --test"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
   }
 }
