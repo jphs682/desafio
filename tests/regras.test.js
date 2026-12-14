@@ -108,3 +108,19 @@ test("fallback agrupa bandeiras sem Intl.Segmenter", () => {
     Intl.Segmenter = segmenter;
   }
 });
+
+
+test("todas as regras apresentam uma orientação específica", () => {
+  const regras = avaliarRegrasSenha("", null, DATA);
+  assert.equal(regras.length, 16);
+  for (const item of regras) {
+    assert.equal(typeof item.ajuda, "string", "A regra " + item.id + " precisa de uma dica textual");
+    assert.ok(item.ajuda.length > 10, "A dica da regra " + item.id + " deve ser útil");
+  }
+});
+
+test("as orientações dinâmicas acompanham a data e a soma dos algarismos", () => {
+  const regras = avaliarRegrasSenha("Senha124", null, DATA);
+  assert.match(regras.find(item => item.id === "romano").ajuda, /IX/);
+  assert.match(regras.find(item => item.id === "somaDigitos").ajuda, /7/);
+});
