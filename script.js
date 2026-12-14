@@ -50,10 +50,11 @@
 
   function avaliarSenha(texto) {
     const regras = avaliarRegrasSenha(texto);
+    const regraProibida = regras.find(regra => regra.id === "proibido");
     return {
       regras,
       tudoCerto: regras.every(regra => regra.ok),
-      proibido: !regras.find(regra => regra.id === "proibido").ok
+      proibido: regraProibida ? !regraProibida.ok : false
     };
   }
 
