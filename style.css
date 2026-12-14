@@ -10,6 +10,7 @@
   --good: #27845b;
   --danger: #b54747;
   --border: #e1e6ed;
+  --field-border: #848ea0; /* contraste de 3:1 ou mais, exigido para bordas de campos */
 }
 * { box-sizing: border-box; }
 body {
@@ -34,21 +35,21 @@ h1 { margin: 0; color: #182230; font-size: clamp(1.75rem, 5vw, 2rem); font-weigh
 label { display: block; margin: 16px 0 7px; color: #354052; font-size: .82rem; font-weight: 600; }
 input {
   width: 100%; min-width: 0; min-height: 46px; padding: 12px 13px; color: var(--text);
-  border: 1px solid #d8dee7; border-radius: 8px; outline: none; background: #fff; font-size: .88rem;
+  border: 1px solid var(--field-border); border-radius: 8px; outline: none; background: #fff; font-size: .88rem;
   transition: border-color .15s, box-shadow .15s;
 }
-input::placeholder { color: #9aa4b2; }
-input:focus-visible, button:focus-visible { outline: 2px solid #93b4f7; outline-offset: 2px; }
-input:focus { border-color: #7da2ed; box-shadow: 0 0 0 3px rgba(37, 99, 235, .08); }
+input::placeholder { color: #6b7686; }
+input:focus-visible, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .08); }
 .password-row { display: flex; gap: 8px; }
 .password-row input { flex: 1; }
 .toggle {
   appearance: none; -webkit-appearance: none; display: inline-flex; flex: 0 0 78px;
   align-items: center; justify-content: center; min-height: 46px; min-width: 78px; padding: 0 12px;
-  border: 1px solid #d8dee7; border-radius: 8px; color: #485568; background: #fff;
+  border: 1px solid var(--field-border); border-radius: 8px; color: #485568; background: #fff;
   font-size: .8rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s;
 }
-.toggle:hover:not(:disabled) { background: #f7f9fc; border-color: #aeb9c8; }
+.toggle:hover:not(:disabled) { background: #f7f9fc; border-color: #687386; }
 /* Mantém a senha mascarada sem usar type=password nos navegadores compatíveis,
    permitindo que o teclado móvel ofereça a entrada de emojis. */
 #senha.senha-oculta {
@@ -58,14 +59,14 @@ input:focus { border-color: #7da2ed; box-shadow: 0 0 0 3px rgba(37, 99, 235, .08
 .rules-panel { margin-top: 19px; padding: 13px 14px; border: 1px solid #e8ebf0; border-radius: 9px; background: #fbfcfd; }
 .rules-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rules-panel h2 { margin: 0 0 5px; color: #3c4858; font-size: .81rem; font-weight: 650; }
-.shuffle-status { color: #8993a1; font-size: .63rem; font-weight: 600; text-transform: uppercase; letter-spacing: .055em; }
-.rules-hint { margin: 0 0 7px; color: #8993a1; font-size: .72rem; line-height: 1.5; }
+.shuffle-status { color: #687386; font-size: .63rem; font-weight: 600; text-transform: uppercase; letter-spacing: .055em; }
+.rules-hint { margin: 0 0 7px; color: #687386; font-size: .72rem; line-height: 1.5; }
 #lista-regras { margin: 0; padding: 0; list-style: none; }
 #lista-regras li { padding: 5px 0; color: #596577; line-height: 1.5; overflow-wrap: anywhere; border-radius: 5px; font-size: .8rem; }
 #lista-regras li.regra-atual { color: #485568; font-weight: 500; background: transparent; border: 0; }
 #lista-regras li.cumprida { color: var(--good); padding: 5px 0; }
 .rule-state { display: inline-block; min-width: 1.3em; margin-right: 5px; }
-.message { min-height: 20px; margin: 10px 0 9px; color: #7b8492; font-size: .76rem; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
+.message { min-height: 20px; margin: 10px 0 9px; color: #687386; font-size: .76rem; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
 .submit {
   width: 100%; min-height: 46px; padding: 12px 18px; border: 1px solid #2458c6; border-radius: 8px;
   color: #fff; background: #2563eb; font-size: .87rem; font-weight: 600; cursor: pointer;
@@ -80,13 +81,12 @@ input:focus { border-color: #7da2ed; box-shadow: 0 0 0 3px rgba(37, 99, 235, .08
 }
 .secondary:hover, button.clear-button:hover { color: #344054; background: #f5f7fa; }
 button:disabled { cursor: not-allowed; opacity: .48; }
-.footnote { margin: 15px 0 0; color: #98a1ad; text-align: center; font-size: .67rem; line-height: 1.5; }
+.footnote { margin: 15px 0 0; color: #687386; text-align: center; font-size: .67rem; line-height: 1.5; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 .card.vitoria { border-color: #9acbb4; box-shadow: 0 0 0 2px rgba(39, 132, 91, .06), 0 8px 28px rgba(28, 39, 56, .055); }
-.card.derrota { border-color: #d9aaaa; }
 @media (max-width: 520px) {
   .page { padding: 20px 12px; }
   .card { width: 100%; padding: 24px 19px; border-radius: 12px; }
@@ -112,8 +112,13 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 /* Orientação contextual do requisito atual; mantém a apresentação discreta. */
 #lista-regras li .rule-guidance {
   margin: 5px 0 0 1.7em;
-  color: #8993a1;
+  color: #687386;
   font-size: .72rem;
   font-weight: 400;
   line-height: 1.5;
+}
+
+/* Em telas de toque, campos com fonte menor que 16px fazem o iOS dar zoom ao focar. */
+@media (pointer: coarse) {
+  input { font-size: 16px; }
 }
