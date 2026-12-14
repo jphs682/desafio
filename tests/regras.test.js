@@ -82,3 +82,17 @@ test("retorna todas as quinze regras esperadas", () => {
   assert.equal(regras.length, 15);
   assert.equal(new Set(regras.map(item => item.id)).size, 15);
 });
+
+
+test("rejeita o emoji proibido no motor de regras", () => {
+  assert.equal(regra("proibido", "Senha😀").ok, true);
+  assert.equal(regra("proibido", "Senha🖕").ok, false);
+});
+
+test("fallback agrupa bandeiras sem Intl.Segmenter", () => {
+  const segmenter = Intl.Segmenter;
+  try {
+    Intl.Segmenter = undefined;
+    assert.equal(separarGraphemes("abcd🇳🇱").length, 5);
+  } finally { Intl.Segmenter = segmenter; }
+});
