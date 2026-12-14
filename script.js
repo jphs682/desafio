@@ -31,10 +31,13 @@
 
   configurarCampoSenhaOculta();
 
+  // O nome acessível do botão já muda ("Mostrar senha" / "Ocultar senha"); manter
+  // também aria-pressed anunciaria o estado duas vezes em leitores de tela.
+  toggle.removeAttribute("aria-pressed");
+
   const regras = DesafioRegras.avaliarRegrasSenha("", null);
   const idsRegras = regras.map(regra => regra.id);
   const estado = {
-    concluidas: new Set(),
     vitoria: false,
     ultimaRegraAnunciada: null
   };
@@ -126,7 +129,7 @@
     botaoReiniciar.focus();
   }
 
-  function confetes() {
+  function marcarSucesso() {
     // Mantém uma confirmação discreta, sem transformar a página em uma tela de jogo.
     cartao.classList.add("vitoria");
   }
@@ -142,11 +145,10 @@
     bloquearControles();
     renderizarConclusao();
     mostrarMensagem("Cadastro concluído com sucesso. Todos os requisitos foram atendidos.", "sucesso");
-    confetes();
+    marcarSucesso();
   }
 
   function reiniciar() {
-    estado.concluidas.clear();
     estado.vitoria = false;
     estado.ultimaRegraAnunciada = null;
     email.value = "";
@@ -157,8 +159,7 @@
     configurarCampoSenhaOculta();
     toggle.textContent = "Mostrar";
     toggle.setAttribute("aria-label", "Mostrar senha");
-    toggle.setAttribute("aria-pressed", "false");
-    cartao.classList.remove("vitoria", "derrota");
+    cartao.classList.remove("vitoria");
     mensagem.textContent = "";
     atualizarInterface();
     email.focus();
@@ -180,7 +181,6 @@
     }
     toggle.textContent = mostrar ? "Ocultar" : "Mostrar";
     toggle.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
-    toggle.setAttribute("aria-pressed", mostrar ? "true" : "false");
     senha.focus();
     const tamanho = senha.value.length;
     try { senha.setSelectionRange(tamanho, tamanho); } catch (_) { /* Campo pode não suportar seleção. */ }
