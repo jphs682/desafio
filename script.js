@@ -1,11 +1,6 @@
 (() => {
   "use strict";
 
-  const CONFIG = Object.freeze({
-    duracaoInicial: 60,
-    bonusPorRegra: 10,
-  });
-
   const $ = id => document.getElementById(id);
   const form = $("login-form");
   const email = $("email");
@@ -14,108 +9,30 @@
   const entrar = $("entrar");
   const botaoReiniciar = $("reiniciar");
   const lista = $("lista-regras");
-  const contadorChars = $("contador-caracteres");
   const mensagem = $("mensagem");
-  const tempoEl = $("tempo");
-  const cronometro = $("cronometro");
   const cartao = $("cartao");
+  const statusEtapa = $("shuffle-status");
+  const anuncioRegra = $("anuncio-regra");
 
-  // Estado centralizado: cada nova tentativa recebe coleções novas.
-  function criarEstadoInicial() {
-    return {
-      tempoRestante: CONFIG.duracaoInicial,
-      prazoFinal: null,
-      intervalo: null,
-      iniciado: false,
-      vitoria: false,
-      esgotado: false,
-      regraAtualId: null,
-      contagemAlvo: null,
-      regrasPremiadas: new Set(),
-      estadosAnteriores: new Map()
-    };
-  }
-
-  const estado = criarEstadoInicial();
-
-
-  // O motor de regras é independente da interface e também é testado no Node.js.
-  function avaliarRegrasSenha(texto) {
-    return DesafioRegras.avaliarRegrasSenha(texto, estado.contagemAlvo);
-  }
+  const regras = DesafioRegras.avaliarRegrasSenha("", null);
+  const idsRegras = regras.map(regra => regra.id);
+  const estado = {
+    concluidas: new Set(),
+    vitoria: false,
+    ultimaRegraAnunciada: null
+  };
 
   function validarEmail() {
     return email.value.trim() !== "" && email.validity.valid;
   }
 
-  function avaliarSenha(texto) {
-    const regras = avaliarRegrasSenha(texto);
-    const regraProibida = regras.find(regra => regra.id === "proibido");
-    return {
-      regras,
-      tudoCerto: regras.every(regra => regra.ok),
-      proibido: regraProibida ? !regraProibida.ok : false
-    };
+  function avaliar(texto) {
+    return DesafioRegras.avaliarRegrasSenha(texto, null);
   }
 
-  function validarFormulario() {
-    const senhaAvaliada = avaliarSenha(senha.value);
-    return {
-      ...senhaAvaliada,
-      emailValido: validarEmail(),
-      formularioValido: senhaAvaliada.tudoCerto &&
-        validarEmail() && !senhaAvaliada.proibido
-    };
-  }
-
-  function escolherRegraSurpresa(regras) {
-    const pendentes = regras.filter(regra => !regra.ok);
-    if (pendentes.length === 0) {
-      estado.regraAtualId = null;
-      return;
-    }
-    let candidatas = pendentes.filter(regra => regra.id !== estado.regraAtualId);
-    if (candidatas.length === 0) candidatas = pendentes;
-    const escolhida = candidatas[Math.floor(Math.random() * candidatas.length)];
-    estado.regraAtualId = escolhida.id;
-
-    // A contagem é congelada quando a regra é revelada, evitando que o alvo
-    // mude a cada caractere digitado.
-    estado.contagemAlvo = escolhida.id === "contagem"
-      ? DesafioRegras.separarGraphemes(senha.value).length
-      : null;
-  }
-
-  function pararCronometro() {
-    if (estado.intervalo !== null) {
-      window.clearInterval(estado.intervalo);
-      estado.intervalo = null;
-    }
-  }
-
-  function atualizarRelogio() {
-    if (!estado.iniciado || estado.prazoFinal === null || estado.vitoria || estado.esgotado) return;
-    estado.tempoRestante = Math.max(0, Math.ceil((estado.prazoFinal - Date.now()) / 1000));
-    tempoEl.textContent = String(estado.tempoRestante);
-    cronometro.classList.toggle("urgente", estado.tempoRestante <= 10);
-    if (estado.tempoRestante <= 0) finalizarPorTempo();
-  }
-
-  function adicionarTempo(segundos) {
-    if (estado.iniciado && estado.prazoFinal !== null) {
-      estado.prazoFinal += segundos * 1000;
-      atualizarRelogio();
-    } else {
-      estado.tempoRestante += segundos;
-      tempoEl.textContent = String(estado.tempoRestante);
-    }
-  }
-
-  function iniciar() {
-    if (estado.iniciado || estado.vitoria || estado.esgotado) return;
-    estado.iniciado = true;
-    estado.prazoFinal = Date.now() + estado.tempoRestante * 1000;
-    estado.intervalo = window.setInterval(atualizarRelogio, 100);
+  function regraAtual(regrasAtuais) {
+    // A primeira condição ainda não atendida é sempre a exigência visível.
+    return regrasAtuais.find(regra => !regra.ok) || null;
   }
 
   function mostrarMensagem(texto, tipo = "normal") {
@@ -124,105 +41,63 @@
       : tipo === "sucesso" ? "var(--good)" : "var(--muted)";
   }
 
-  function renderizarRegra(regra) {
+  function renderizarRegra(regra, indice) {
     lista.replaceChildren();
     const item = document.createElement("li");
     item.className = "regra-atual";
-    const status = document.createElement("span");
-    status.className = "rule-state";
-    status.setAttribute("aria-hidden", "true");
-    status.textContent = "•";
+    const marcador = document.createElement("span");
+    marcador.className = "rule-state";
+    marcador.setAttribute("aria-hidden", "true");
+    marcador.textContent = "•";
     const texto = document.createElement("strong");
     texto.textContent = regra.nome;
-    item.append(status, texto);
+    const ajuda = document.createElement("p");
+    ajuda.className = "rule-guidance";
+    ajuda.textContent = regra.ajuda || "Revise a exigência e tente novamente.";
+    item.append(marcador, texto, ajuda);
     lista.append(item);
+    statusEtapa.textContent = "Etapa " + (indice + 1);
+    if (estado.ultimaRegraAnunciada !== regra.id) {
+      anuncioRegra.textContent = regra.nome;
+      estado.ultimaRegraAnunciada = regra.id;
+    }
   }
 
   function renderizarConclusao() {
     lista.replaceChildren();
     const item = document.createElement("li");
     item.className = "cumprida";
-    item.textContent = "✓ Todas as condições foram cumpridas! Você conseguiu!";
+    item.textContent = "✓ Todos os requisitos da senha foram atendidos.";
     lista.append(item);
+    statusEtapa.textContent = "Concluído";
+    anuncioRegra.textContent = "Todos os requisitos da senha foram atendidos.";
   }
 
   function atualizarInterface() {
-    const texto = senha.value;
-    const chars = DesafioRegras.separarGraphemes(texto);
-    const avaliacao = avaliarSenha(texto);
-    const regras = avaliacao.regras;
-    const regrasPorId = new Map(regras.map(regra => [regra.id, regra]));
+    if (estado.vitoria) return;
 
-    let novasRegras = 0;
-    const jaExisteEstadoAnterior = estado.estadosAnteriores.size > 0;
-    for (const regra of regras) {
-      const anterior = estado.estadosAnteriores.get(regra.id) || false;
-      // A primeira leitura só registra o estado inicial; não concede bônus.
-      if (jaExisteEstadoAnterior && regra.id !== "proibido" &&
-          regra.ok && !anterior && !estado.regrasPremiadas.has(regra.id)) {
-        estado.regrasPremiadas.add(regra.id);
-        novasRegras++;
-      }
-      estado.estadosAnteriores.set(regra.id, regra.ok);
-    }
-
-    if (novasRegras > 0 && !estado.vitoria && !estado.esgotado) {
-      const bonus = novasRegras * CONFIG.bonusPorRegra;
-      adicionarTempo(bonus);
-      mostrarMensagem("⏱️ +" + bonus + " segundos! Boa, regra cumprida!", "sucesso");
-    }
-
-    const { tudoCerto, proibido } = avaliacao;
+    const avaliacao = avaliar(senha.value);
+    const atual = regraAtual(avaliacao);
+    const indice = atual ? idsRegras.indexOf(atual.id) : idsRegras.length;
     const emailValido = validarEmail();
 
-    if (!tudoCerto && !estado.vitoria && !estado.esgotado) {
-      const atual = regrasPorId.get(estado.regraAtualId);
-      if (!atual || atual.ok) escolherRegraSurpresa(regras);
-    }
-
-    contadorChars.textContent = chars.length + " caractere" + (chars.length === 1 ? "" : "s") + " visuais";
-    entrar.disabled = !(tudoCerto && emailValido && !proibido) || estado.vitoria || estado.esgotado;
-
-    if (tudoCerto) {
-      renderizarConclusao();
+    if (atual) {
+      renderizarRegra(atual, indice);
     } else {
-      const regraAtual = regrasPorId.get(estado.regraAtualId);
-      if (regraAtual) {
-        renderizarRegra(regraAtual);
-        if (estado.regraAtualId !== estado.ultimaRegraAnunciadaId) {
-          $("anuncio-regra").textContent = regraAtual.nome;
-          estado.ultimaRegraAnunciadaId = estado.regraAtualId;
-        }
-      }
+      renderizarConclusao();
     }
 
-    if (!estado.vitoria && !estado.esgotado) {
-      if (proibido) {
-        mostrarMensagem("Não pode ter o dedo do meio, seu sem educação.", "erro");
-      } else if (tudoCerto && !emailValido) {
-        mostrarMensagem("Você conseguiu! Informe um e-mail válido para concluir.", "sucesso");
-      } else if (tudoCerto && emailValido) {
-        mostrarMensagem("🎉 Tudo certo! Clique para concluir o desafio.", "sucesso");
-      } else if (novasRegras === 0) {
-        mensagem.textContent = "";
-      }
-    }
-  }
+    const senhaValida = atual === null;
+    entrar.disabled = !(senhaValida && emailValido);
 
-  function confetes() {
-    if (window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cores = ["#8b5cf6", "#22d3ee", "#34d399", "#fbbf24", "#fb7185"];
-    for (let i = 0; i < 70; i++) {
-      const elemento = document.createElement("span");
-      elemento.className = "confete";
-      elemento.setAttribute("aria-hidden", "true");
-      elemento.style.left = (Math.random() * 100) + "vw";
-      elemento.style.backgroundColor = cores[Math.floor(Math.random() * cores.length)];
-      elemento.style.setProperty("--duracao", (2 + Math.random() * 2.5) + "s");
-      elemento.style.setProperty("--deslocamento", (Math.random() * 180 - 90) + "px");
-      document.body.append(elemento);
-      elemento.addEventListener("animationend", () => elemento.remove(), { once: true });
+    if (senha.value.includes(DesafioRegras.CONFIG.emojiProibido)) {
+      mostrarMensagem("Esse não, seu sem educação! 😂", "erro");
+    } else if (senhaValida && !emailValido) {
+      mostrarMensagem("Senha aprovada. Agora informe um endereço de e-mail válido.", "sucesso");
+    } else if (senhaValida && emailValido) {
+      mostrarMensagem("Tudo certo. Você já pode concluir o cadastro.", "sucesso");
+    } else {
+      mostrarMensagem("Os requisitos anteriores continuam valendo enquanto você avança.");
     }
   }
 
@@ -234,33 +109,29 @@
     botaoReiniciar.focus();
   }
 
-  function vencer() {
-    if (estado.vitoria || estado.esgotado) return;
-    estado.vitoria = true;
-    pararCronometro();
-    bloquearControles();
+  function confetes() {
+    // Mantém uma confirmação discreta, sem transformar a página em uma tela de jogo.
     cartao.classList.add("vitoria");
-    mostrarMensagem("🏆 Parabéns! Você venceu com " + estado.tempoRestante + " segundo" +
-      (estado.tempoRestante === 1 ? "" : "s") + " restante" +
-      (estado.tempoRestante === 1 ? "" : "s") + "!", "sucesso");
+  }
+
+  function vencer() {
+    if (estado.vitoria) return;
+    const avaliacao = avaliar(senha.value);
+    if (avaliacao.some(regra => !regra.ok) || !validarEmail()) {
+      atualizarInterface();
+      return;
+    }
+    estado.vitoria = true;
+    bloquearControles();
+    renderizarConclusao();
+    mostrarMensagem("Cadastro concluído com sucesso. Todos os requisitos foram atendidos.", "sucesso");
     confetes();
   }
 
-  function finalizarPorTempo() {
-    if (estado.esgotado || estado.vitoria) return;
-    estado.tempoRestante = 0;
-    estado.esgotado = true;
-    pararCronometro();
-    bloquearControles();
-    cartao.classList.add("derrota");
-    tempoEl.textContent = "0";
-    mostrarMensagem("⏰ O tempo acabou! Você pode tentar novamente.", "erro");
-  }
-
   function reiniciar() {
-    pararCronometro();
-    Object.assign(estado, criarEstadoInicial());
-
+    estado.concluidas.clear();
+    estado.vitoria = false;
+    estado.ultimaRegraAnunciada = null;
     email.value = "";
     senha.value = "";
     email.disabled = false;
@@ -270,12 +141,8 @@
     toggle.textContent = "Mostrar";
     toggle.setAttribute("aria-label", "Mostrar senha");
     toggle.setAttribute("aria-pressed", "false");
-    tempoEl.textContent = String(CONFIG.duracaoInicial);
-    cronometro.classList.remove("urgente");
     cartao.classList.remove("vitoria", "derrota");
-    document.querySelectorAll(".confete").forEach(el => el.remove());
     mensagem.textContent = "";
-    escolherRegraSurpresa(avaliarRegrasSenha(""));
     atualizarInterface();
     email.focus();
   }
@@ -284,8 +151,8 @@
 
   toggle.addEventListener("click", evento => {
     evento.preventDefault();
-    const mostrar = senha.getAttribute("type") === "password";
-    senha.setAttribute("type", mostrar ? "text" : "password");
+    const mostrar = senha.type === "password";
+    senha.type = mostrar ? "text" : "password";
     toggle.textContent = mostrar ? "Ocultar" : "Mostrar";
     toggle.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
     toggle.setAttribute("aria-pressed", mostrar ? "true" : "false");
@@ -294,33 +161,18 @@
     try { senha.setSelectionRange(tamanho, tamanho); } catch (_) { /* Campo pode não suportar seleção. */ }
   });
 
-  senha.addEventListener("focus", iniciar);
   senha.addEventListener("input", atualizarInterface);
   email.addEventListener("input", atualizarInterface);
 
   form.addEventListener("submit", evento => {
     evento.preventDefault();
-    if (estado.vitoria || estado.esgotado) return;
-
-    const validacao = validarFormulario();
-
-    if (validacao.proibido) {
-      mostrarMensagem("Não pode ter o dedo do meio, seu sem educação.", "erro");
-      entrar.disabled = true;
-      return;
-    }
-    if (!validacao.emailValido) {
+    if (estado.vitoria) return;
+    if (!validarEmail()) {
       email.reportValidity();
       return;
     }
-    if (validacao.tudoCerto) {
-      atualizarRelogio();
-      if (!estado.esgotado) vencer();
-    } else {
-      atualizarInterface();
-    }
+    vencer();
   });
 
-  escolherRegraSurpresa(avaliarRegrasSenha(""));
   atualizarInterface();
 })();
