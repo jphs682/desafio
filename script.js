@@ -13,6 +13,16 @@
   const cartao = $("cartao");
   const statusEtapa = $("shuffle-status");
   const anuncioRegra = $("anuncio-regra");
+  const painelResultado = $("resultado");
+  const tituloResultado = $("resultado-titulo");
+  const resEtapas = $("res-etapas");
+  const resVoltas = $("res-voltas");
+  const resTempo = $("res-tempo");
+  const botaoCopiarResultado = $("copiar-resultado");
+  const textoResultado = $("texto-resultado");
+
+  let ultimaMensagem = null;
+  let ultimoTipoMensagem = null;
 
   // Em navegadores Chromium/WebKit, o campo de texto permite o teclado completo
   // (incluindo emojis) e a propriedade CSS mantém os caracteres visualmente ocultos.
@@ -39,7 +49,10 @@
   const idsRegras = regras.map(regra => regra.id);
   const estado = {
     vitoria: false,
-    ultimaRegraAnunciada: null
+    ultimaRegraAnunciada: null,
+    indiceAnterior: null,
+    voltas: 0,
+    inicioEm: null
   };
 
   function validarEmail() {
@@ -56,6 +69,9 @@
   }
 
   function mostrarMensagem(texto, tipo = "normal") {
+    if (texto === ultimaMensagem && tipo === ultimoTipoMensagem) return;
+    ultimaMensagem = texto;
+    ultimoTipoMensagem = tipo;
     mensagem.textContent = texto;
     mensagem.style.color = tipo === "erro" ? "var(--danger)"
       : tipo === "sucesso" ? "var(--good)" : "var(--muted)";
@@ -99,6 +115,8 @@
     const avaliacao = avaliar(senha.value);
     const atual = regraAtual(avaliacao);
     const indice = atual ? idsRegras.indexOf(atual.id) : idsRegras.length;
+    if (DesafioResultado.houveVolta(estado.indiceAnterior, indice)) estado.voltas += 1;
+    estado.indiceAnterior = indice;
     const emailValido = validarEmail();
 
     if (atual) {
@@ -110,8 +128,11 @@
     const senhaValida = atual === null;
     entrar.disabled = !(senhaValida && emailValido);
 
+    const reacao = atual !== null ? DesafioReacoes.encontrarReacao(senha.value, email.value) : null;
     if (senha.value.includes(DesafioRegras.CONFIG.emojiProibido)) {
       mostrarMensagem("Esse não, seu sem educação! 😂", "erro");
+    } else if (reacao) {
+      mostrarMensagem(reacao, "normal");
     } else if (senhaValida && !emailValido) {
       mostrarMensagem("Senha aprovada. Agora informe um endereço de e-mail válido.", "sucesso");
     } else if (senhaValida && emailValido) {
@@ -126,7 +147,14 @@
     email.disabled = true;
     toggle.disabled = true;
     entrar.disabled = true;
-    botaoReiniciar.focus();
+  }
+
+  function mostrarResultado(tempoMs) {
+    resEtapas.textContent = String(idsRegras.length);
+    resVoltas.textContent = String(estado.voltas);
+    resTempo.textContent = DesafioResultado.formatarTempo(tempoMs);
+    painelResultado.hidden = false;
+    tituloResultado.focus();
   }
 
   function marcarSucesso() {
@@ -146,11 +174,21 @@
     renderizarConclusao();
     mostrarMensagem("Cadastro concluído com sucesso. Todos os requisitos foram atendidos.", "sucesso");
     marcarSucesso();
+    const tempoMs = estado.inicioEm === null ? 0 : Date.now() - estado.inicioEm;
+    mostrarResultado(tempoMs);
   }
 
   function reiniciar() {
     estado.vitoria = false;
     estado.ultimaRegraAnunciada = null;
+    estado.indiceAnterior = null;
+    estado.voltas = 0;
+    estado.inicioEm = null;
+    painelResultado.hidden = true;
+    textoResultado.hidden = true;
+    textoResultado.value = "";
+    ultimaMensagem = null;
+    ultimoTipoMensagem = null;
     email.value = "";
     senha.value = "";
     email.disabled = false;
@@ -186,8 +224,33 @@
     try { senha.setSelectionRange(tamanho, tamanho); } catch (_) { /* Campo pode não suportar seleção. */ }
   });
 
-  senha.addEventListener("input", atualizarInterface);
+  senha.addEventListener("input", () => {
+    if (estado.inicioEm === null && senha.value !== "") estado.inicioEm = Date.now();
+    atualizarInterface();
+  });
   email.addEventListener("input", atualizarInterface);
+
+  botaoCopiarResultado.addEventListener("click", async () => {
+    const texto = DesafioResultado.montarTextoResultado({
+      etapas: idsRegras.length,
+      voltas: estado.voltas,
+      tempoMs: estado.inicioEm === null ? 0 : Date.now() - estado.inicioEm,
+      url: location.origin + location.pathname
+    });
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        throw new Error("Área de transferência indisponível.");
+      }
+      await navigator.clipboard.writeText(texto);
+      mostrarMensagem("Resultado copiado. Agora é só colar onde quiser.", "sucesso");
+    } catch (_) {
+      textoResultado.value = texto;
+      textoResultado.hidden = false;
+      textoResultado.focus();
+      textoResultado.select();
+      mostrarMensagem("Não consegui copiar automaticamente. O texto está selecionado: copie manualmente.", "normal");
+    }
+  });
 
   form.addEventListener("submit", evento => {
     evento.preventDefault();
