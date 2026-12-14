@@ -1,60 +1,53 @@
-# 🔐 Desafio da Senha
+# Cadastro de Senha
 
-Um jogo de lógica e validação de senhas: descubra regras surpresa e cumpra todas antes que o cronômetro termine!
+Uma demonstração de cadastro com requisitos progressivos de senha. A interface simula um formulário real: cada exigência aparece individualmente, enquanto todas as anteriores continuam sendo verificadas.
 
-## 🌐 Acesse o jogo
+## Acesse
 
-**Jogue online:** https://jphs682.github.io/desafio/
+**Aplicação:** https://jphs682.github.io/desafio/
 
-## Funcionalidades
+## Como funciona
 
-- Regras surpresa reveladas uma de cada vez, em ordem aleatória
-- Cronômetro de 60 segundos, iniciado ao focar o campo da senha
-- Bônus de tempo ao cumprir cada regra válida pela primeira vez, mesmo quando não é a regra exibida
-- A próxima regra só aparece quando a regra atual é cumprida
-- Contagem de caracteres visuais, incluindo emojis e bandeiras
-- Colagem de texto e emojis permitida
-- Destaque visual da regra atual
-- Mostrar e ocultar senha por meio de um botão próprio
-- Confetes ao vencer
-- Reiniciar a partida a qualquer momento, inclusive após vitória ou derrota
-- Layout responsivo e suporte à preferência por movimento reduzido
+- O formulário solicita e-mail e senha.
+- Os requisitos são apresentados em uma sequência fixa, um de cada vez.
+- Ao cumprir o requisito atual, o próximo é revelado.
+- Os requisitos anteriores permanecem obrigatórios durante todo o preenchimento.
+- Se uma alteração invalidar um requisito anterior, ele volta a ser apontado como a exigência atual.
+- Uma das regras possui uma condição alternativa: usar a bandeira 🇳🇱 na quinta posição visual exige o código +31; se a bandeira não for usada, a senha deve conter +55.
+- Não há cronômetro, pontuação ou bônus de tempo.
+- A senha é validada localmente no navegador. Nenhum dado é enviado ou armazenado em servidor.
+
+## Requisitos avaliados
+
+O motor verifica tamanho, letras maiúsculas e minúsculas, números, símbolos, emojis, uma lista de caracteres proibidos, data em algarismos romanos, sequência de PI, emojis específicos, ano histórico, vogais maiúsculas, condição internacional, feitiços de Harry Potter, soma dos algarismos e limite máximo de caracteres visuais.
 
 ## Testes automatizados
 
-Os testes verificam o motor de regras, incluindo validações de senha, emojis, bandeiras, algarismos romanos e contagem de caracteres visuais.
+Os testes cobrem o motor de regras, incluindo caracteres visuais, emojis compostos, bandeiras, regras condicionais e os diferentes requisitos de senha.
 
 - Requisito: Node.js 22, 24 ou 26.
 - Executar localmente: `npm test`.
-- Os testes também são executados automaticamente pelo GitHub Actions a cada envio para `main` e em pull requests.
-
-## Licença
-
-Este projeto é distribuído sob a licença Apache-2.0. Consulte o arquivo LICENSE.
+- O GitHub Actions executa os testes nos envios para `main` e em pull requests.
 
 ## Tecnologias
 
-HTML5, CSS3 e JavaScript puro no navegador. Node.js é usado apenas para executar os testes. Nenhum serviço de backend é necessário.
+HTML5, CSS3 e JavaScript puro no navegador. Node.js é utilizado apenas para executar os testes. Nenhum serviço de backend é necessário.
 
 ## Executar localmente
 
-Abra `index.html` no navegador ou use Live Server no Visual Studio Code.
+Abra `index.html` no navegador ou utilize Live Server no Visual Studio Code.
 
 ## Publicar com GitHub Pages
 
-1. Mantenha `index.html`, `style.css`, `script.js` e `README.md` na raiz do repositório.
+1. Mantenha `index.html`, `style.css`, `script.js` e `regras.js` na raiz do repositório.
 2. Abra **Settings → Pages**.
 3. Escolha **Deploy from a branch**, branch `main`, pasta `/(root)`.
 4. Clique em **Save** e aguarde a publicação.
 
 ## Privacidade
 
-Este é um jogo demonstrativo. Não use senhas reais nem dados pessoais. O campo de e-mail é validado apenas no navegador e não é enviado a nenhum servidor.
+Este projeto é demonstrativo. Não utilize senhas reais nem dados pessoais. O e-mail e a senha são verificados apenas no navegador e não são enviados a nenhum servidor.
 
----
+## Licença
 
-<div align="center">
-
-Feito com 💙, JavaScript e uma boa dose de dificuldade. 😈
-
-</div>
+Este projeto é distribuído sob a licença Apache-2.0. Consulte o arquivo LICENSE.
