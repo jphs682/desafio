@@ -52,7 +52,8 @@
     ultimaRegraAnunciada: null,
     indiceAnterior: null,
     voltas: 0,
-    inicioEm: null
+    inicioEm: null,
+    tempoFinalMs: null
   };
 
   function validarEmail() {
@@ -174,8 +175,8 @@
     renderizarConclusao();
     mostrarMensagem("Cadastro concluído com sucesso. Todos os requisitos foram atendidos.", "sucesso");
     marcarSucesso();
-    const tempoMs = estado.inicioEm === null ? 0 : Date.now() - estado.inicioEm;
-    mostrarResultado(tempoMs);
+    estado.tempoFinalMs = estado.inicioEm === null ? 0 : Date.now() - estado.inicioEm;
+    mostrarResultado(estado.tempoFinalMs);
   }
 
   function reiniciar() {
@@ -184,6 +185,7 @@
     estado.indiceAnterior = null;
     estado.voltas = 0;
     estado.inicioEm = null;
+    estado.tempoFinalMs = null;
     painelResultado.hidden = true;
     textoResultado.hidden = true;
     textoResultado.value = "";
@@ -234,7 +236,7 @@
     const texto = DesafioResultado.montarTextoResultado({
       etapas: idsRegras.length,
       voltas: estado.voltas,
-      tempoMs: estado.inicioEm === null ? 0 : Date.now() - estado.inicioEm,
+      tempoMs: estado.tempoFinalMs === null ? 0 : estado.tempoFinalMs,
       url: location.origin + location.pathname
     });
     try {
