@@ -6,6 +6,7 @@
   --text: #202938;
   --muted: #687386;
   --accent: #2563eb;
+  --cyan: #2563eb;
   --good: #27845b;
   --danger: #b54747;
   --border: #e1e6ed;
@@ -98,7 +99,11 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   .password-row .toggle { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 /* Orientação contextual do requisito atual; mantém a apresentação discreta. */
