@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Jogue o Desafio da Senha: cumpra requisitos surpresa antes que o tempo acabe.">
-  <meta name="theme-color" content="#0b1020">
-  <title>Desafio da Senha 🔐</title>
+  <meta name="description" content="Simule a criação de uma conta e valide sua senha com requisitos progressivos.">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>Cadastro de conta</title>
   <link rel="stylesheet" href="style.css">
   <script src="regras.js" defer></script>
   <script src="script.js" defer></script>
@@ -14,14 +14,9 @@
   <main class="page">
     <section class="card" id="cartao" aria-labelledby="titulo">
       <div class="brand-mark" aria-hidden="true">◆</div>
-      <p class="eyebrow">BEM-VINDO</p>
+      <p class="eyebrow">NOVO CADASTRO</p>
       <h1 id="titulo">Crie sua conta</h1>
-      <p class="intro">Preencha seus dados para começar. Escolha uma senha que atenda aos requisitos de segurança.</p>
-
-      <div class="timer" id="cronometro" aria-live="off">
-        <span>Tempo para concluir o cadastro</span>
-        <strong><span id="tempo">60</span>s</strong>
-      </div>
+      <p class="intro">Preencha seus dados. Durante o cadastro, sua senha deverá atender a uma sequência de requisitos de segurança.</p>
 
       <form id="login-form" novalidate>
         <label for="email">E-mail</label>
@@ -42,12 +37,12 @@
         <section class="rules-panel" aria-labelledby="missao">
           <div class="rules-heading">
             <h2 id="missao">Requisito atual da senha</h2>
-            <span class="shuffle-status" id="shuffle-status">Verificação</span>
+            <span class="shuffle-status" id="shuffle-status">Etapa 1</span>
           </div>
-          <p class="rules-hint">Sua senha precisa atender a esta exigência para continuar:</p>
+          <p class="rules-hint">Atenda ao requisito atual. Os requisitos anteriores continuam valendo.</p>
           <p id="anuncio-regra" class="sr-only" aria-live="polite" aria-atomic="true"></p>
           <ol id="lista-regras">
-            <li>Uma regra surpresa será revelada...</li>
+            <li>Os requisitos serão apresentados aqui.</li>
           </ol>
         </section>
 
