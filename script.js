@@ -51,7 +51,10 @@
     marcador.textContent = "•";
     const texto = document.createElement("strong");
     texto.textContent = regra.nome;
-    item.append(marcador, texto);
+    const ajuda = document.createElement("p");
+    ajuda.className = "rule-guidance";
+    ajuda.textContent = regra.ajuda || "Revise a exigência e tente novamente.";
+    item.append(marcador, texto, ajuda);
     lista.append(item);
     statusEtapa.textContent = "Etapa " + (indice + 1);
     if (estado.ultimaRegraAnunciada !== regra.id) {
@@ -88,7 +91,7 @@
     entrar.disabled = !(senhaValida && emailValido);
 
     if (senha.value.includes(DesafioRegras.CONFIG.emojiProibido)) {
-      mostrarMensagem("Esse emoji não é permitido. Remova-o para continuar.", "erro");
+      mostrarMensagem("Esse não, seu sem educação! 😂", "erro");
     } else if (senhaValida && !emailValido) {
       mostrarMensagem("Senha aprovada. Agora informe um endereço de e-mail válido.", "sucesso");
     } else if (senhaValida && emailValido) {
