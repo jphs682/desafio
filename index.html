@@ -8,6 +8,8 @@
   <title>Cadastro de conta</title>
   <link rel="stylesheet" href="style.css">
   <script src="regras.js" defer></script>
+  <script src="reacoes.js" defer></script>
+  <script src="resultado.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -44,6 +46,19 @@
           <ol id="lista-regras">
             <li>Os requisitos serão apresentados aqui.</li>
           </ol>
+        </section>
+
+        <section id="resultado" class="result-panel" aria-labelledby="resultado-titulo" hidden>
+          <h2 id="resultado-titulo" tabindex="-1">Pegadinha! 🎉</h2>
+          <p class="result-punchline">Sua conta foi criada com sucesso. (Mentira: ela nunca existiu, e nada foi enviado nem guardado.)</p>
+          <dl class="result-stats">
+            <div><dt>Etapas</dt><dd id="res-etapas">0</dd></div>
+            <div><dt>Vezes que um requisito voltou</dt><dd id="res-voltas">0</dd></div>
+            <div><dt>Tempo</dt><dd id="res-tempo">00:00</dd></div>
+          </dl>
+          <button class="secondary" id="copiar-resultado" type="button">Copiar resultado</button>
+          <textarea id="texto-resultado" class="result-text" rows="3" readonly hidden
+            aria-label="Texto do resultado para copiar"></textarea>
         </section>
 
         <p id="mensagem" class="message" role="status" aria-live="polite"></p>
