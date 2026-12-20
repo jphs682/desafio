@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/jp-cybertech-header.svg" alt="desafio — identidade visual Cyber Tech" width="100%">
+</p>
+
 # Cadastro de Senha
 
 Uma demonstração de cadastro com requisitos progressivos de senha. A interface simula um formulário real: cada exigência aparece individualmente, enquanto todas as anteriores continuam sendo verificadas.
